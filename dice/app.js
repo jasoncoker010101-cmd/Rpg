@@ -96,10 +96,10 @@ function getGeometry(n) {
     case 6: return new THREE.BoxGeometry(1.55, 1.55, 1.55);
     case 8: return new THREE.OctahedronGeometry(1.2, 0);
     // A ten-sided open barrel gives the D10 ten distinct numbered side faces.
-    case 10: return new THREE.CylinderGeometry(0.88, 0.88, 1.0, 10, 1, true);
+    case 10: return new THREE.CylinderGeometry(0.72, 0.88, 1.28, 10, 1, false);
     case 12: return new THREE.DodecahedronGeometry(1.2, 0);
     case 20: return new THREE.IcosahedronGeometry(1.2, 0);
-    case 100: return new THREE.CylinderGeometry(0.88, 0.88, 1.0, 10, 1, true);
+    case 100: return new THREE.CylinderGeometry(0.72, 0.88, 1.28, 10, 1, false);
     default: return new THREE.IcosahedronGeometry(1.2, 0);
   }
 }
@@ -188,6 +188,12 @@ function animate(now) {
 requestAnimationFrame(animate);
 
 function updateDieSelection() {
+  const percentile = sides === 100;
+  modifierInput.disabled = percentile;
+  if (percentile) modifierInput.value = '0';
+  document.querySelector('#minus').disabled = percentile;
+  document.querySelector('#plus').disabled = percentile;
+  document.querySelector('.modifier-row label').textContent = percentile ? 'MODIFIER (D100 USES NO MODIFIER)' : 'MODIFIER';
   dieName.textContent = 'D' + sides;
   rollButtonText.textContent = 'ROLL D' + sides;
   document.querySelectorAll('.die-choice').forEach(button => {
@@ -227,7 +233,7 @@ function roll() {
     return;
   }
 
-  const modifier = Math.max(-99, Math.min(99, Number.parseInt(modifierInput.value, 10) || 0));
+  const modifier = sides === 100 ? 0 : Math.max(-99, Math.min(99, Number.parseInt(modifierInput.value, 10) || 0));
   modifierInput.value = String(modifier);
   const raw = secureRandomInt(1, sides);
   const total = raw + modifier;
