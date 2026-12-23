@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="A tabletop dice roller with animated 3D dice for Dungeons & Dragons and other RPGs.">
+  <title>Arcadria — 3D Dice Roller</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="../index.html"><span class="brand-mark">A</span><span>ARCADRIA <small>TABLETOP TOOLS</small></span></a>
+      <span class="status"><i></i> DICE TABLE</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">THE GAME MASTER'S TABLE</p>
+      <h1>Roll the dice.</h1>
+      <p>Choose your die, set a modifier, and let it tumble.</p>
+    </section>
+
+    <section class="roller" aria-label="Dice roller">
+      <div class="stage" id="stage">
+        <div class="stage-glow"></div>
+        <div id="dice-canvas" aria-label="Animated three-dimensional die"></div>
+        <div class="stage-hint" id="stage-hint">READY WHEN YOU ARE</div>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <span class="result-label" id="result-label">LAST ROLL</span>
+        <strong id="result-value">—</strong>
+        <span id="result-detail">Choose a die to begin</span>
+      </div>
+
+      <div class="controls">
+        <div class="control-heading"><span>CHOOSE YOUR DIE</span><span id="die-name">D20</span></div>
+        <div class="die-grid" role="group" aria-label="Choose die type">
+          <button class="die-choice" data-sides="4" aria-pressed="false">D4</button>
+          <button class="die-choice" data-sides="6" aria-pressed="false">D6</button>
+          <button class="die-choice" data-sides="8" aria-pressed="false">D8</button>
+          <button class="die-choice" data-sides="10" aria-pressed="false">D10</button>
+          <button class="die-choice" data-sides="12" aria-pressed="false">D12</button>
+          <button class="die-choice selected" data-sides="20" aria-pressed="true">D20</button>
+          <button class="die-choice" data-sides="100" aria-pressed="false">D100</button>
+        </div>
+
+        <div class="modifier-row">
+          <label for="modifier">MODIFIER</label>
+          <div class="modifier-control">
+            <button id="minus" type="button" aria-label="Decrease modifier">−</button>
+            <input id="modifier" type="number" value="0" min="-99" max="99" inputmode="numeric">
+            <button id="plus" type="button" aria-label="Increase modifier">+</button>
+          </div>
+        </div>
+
+        <button id="roll" class="roll-button" type="button"><span>ROLL D20</span><b>↗</b></button>
+        <p class="fine-print">Digital rolls use your browser's cryptographic random number generator. This is a simulator, not a physical die.</p>
+      </div>
+    </section>
+
+    <section class="history-section">
+      <div class="history-head"><h2>Roll history</h2><button id="clear-history" type="button">CLEAR</button></div>
+      <ol id="history" class="history"><li class="empty-history">Your rolls will appear here.</li></ol>
+    </section>
+
+    <footer><span>ARCADRIA RPG</span><span>ROLL FAIR. PLAY THE STORY.</span></footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
