@@ -115,8 +115,8 @@ function makeTenFaceGeometry() {
   const vertices = [];
   for (let i = 0; i < 5; i++) {
     const next = (i + 1) % 5;
-    vertices.push(top.x, top.y, top.z, ring[i].x, ring[i].y, ring[i].z, ring[next].x, ring[next].y, ring[next].z);
-    vertices.push(bottom.x, bottom.y, bottom.z, ring[next].x, ring[next].y, ring[next].z, ring[i].x, ring[i].y, ring[i].z);
+    vertices.push(top.x, top.y, top.z, ring[next].x, ring[next].y, ring[next].z, ring[i].x, ring[i].y, ring[i].z);
+    vertices.push(bottom.x, bottom.y, bottom.z, ring[i].x, ring[i].y, ring[i].z, ring[next].x, ring[next].y, ring[next].z);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
