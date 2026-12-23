@@ -61,22 +61,33 @@ function secureRandomInt(min, max) {
   return min + (value % range);
 }
 
-function makeNumberSprite(value) {
+function makeNumberMesh(value, normal, size = 0.34) {
   const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 128;
+  canvas.width = 256;
+  canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, 128, 128);
+  ctx.clearRect(0, 0, 256, 256);
   ctx.fillStyle = '#211d25';
-  ctx.font = '700 52px Georgia';
+  ctx.font = '700 112px Georgia';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(value), 64, 67);
+  ctx.fillText(String(value), 128, 132);
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: true }));
-  sprite.scale.set(0.32, 0.32, 1);
-  return sprite;
+  const label = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size),
+    new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2
+    })
+  );
+  label.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal.clone().normalize());
+  return label;
 }
 
 function getGeometry(n) {
@@ -144,10 +155,11 @@ function createDie(n) {
     const center = new THREE.Vector3();
     face.points.forEach(point => center.add(point));
     center.divideScalar(face.points.length);
-    const sprite = makeNumberSprite(labelForFace(index, n));
-    sprite.position.copy(center).addScaledVector(face.normal, 0.025);
-    dieGroup.add(sprite);
-    face.label = sprite;
+    const labelSize = n === 4 ? 0.27 : (n === 6 ? 0.38 : 0.34);
+    const label = makeNumberMesh(labelForFace(index, n), face.normal, labelSize);
+    label.position.copy(center).addScaledVector(face.normal, 0.012);
+    dieGroup.add(label);
+    face.label = label;
   });
 
   dieGroup.rotation.set(0.25, 0.4, 0.12);
