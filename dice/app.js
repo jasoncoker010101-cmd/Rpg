@@ -96,21 +96,45 @@ function getGeometry(n) {
     case 6: return new THREE.BoxGeometry(1.55, 1.55, 1.55);
     case 8: return new THREE.OctahedronGeometry(1.2, 0);
     // A ten-sided open barrel gives the D10 ten distinct numbered side faces.
-    case 10: return new THREE.CylinderGeometry(0.72, 0.88, 1.28, 10, 1, false);
+    case 10: return makeTenFaceGeometry();
     case 12: return new THREE.DodecahedronGeometry(1.2, 0);
     case 20: return new THREE.IcosahedronGeometry(1.2, 0);
-    case 100: return new THREE.CylinderGeometry(0.72, 0.88, 1.28, 10, 1, false);
+    case 100: return makeTenFaceGeometry();
     default: return new THREE.IcosahedronGeometry(1.2, 0);
   }
 }
 
+function makeTenFaceGeometry() {
+  // Ten triangular faces arranged as a pentagonal bipyramid.
+  const top = new THREE.Vector3(0, 1.22, 0);
+  const bottom = new THREE.Vector3(0, -1.22, 0);
+  const ring = Array.from({ length: 5 }, (_, i) => {
+    const angle = (i / 5) * Math.PI * 2 + Math.PI / 10;
+    return new THREE.Vector3(Math.cos(angle) * 0.94, 0, Math.sin(angle) * 0.94);
+  });
+  const vertices = [];
+  for (let i = 0; i < 5; i++) {
+    const next = (i + 1) % 5;
+    vertices.push(top.x, top.y, top.z, ring[i].x, ring[i].y, ring[i].z, ring[next].x, ring[next].y, ring[next].z);
+    vertices.push(bottom.x, bottom.y, bottom.z, ring[next].x, ring[next].y, ring[next].z, ring[i].x, ring[i].y, ring[i].z);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  return geometry;
+}
+
 function collectFaces(geometry) {
   const positions = geometry.getAttribute('position');
+  const indices = geometry.index;
   const groups = new Map();
-  for (let i = 0; i < positions.count; i += 3) {
-    const a = new THREE.Vector3().fromBufferAttribute(positions, i);
-    const b = new THREE.Vector3().fromBufferAttribute(positions, i + 1);
-    const c = new THREE.Vector3().fromBufferAttribute(positions, i + 2);
+  const vertexCount = indices ? indices.count : positions.count;
+  for (let i = 0; i < vertexCount; i += 3) {
+    const ia = indices ? indices.getX(i) : i;
+    const ib = indices ? indices.getX(i + 1) : i + 1;
+    const ic = indices ? indices.getX(i + 2) : i + 2;
+    const a = new THREE.Vector3().fromBufferAttribute(positions, ia);
+    const b = new THREE.Vector3().fromBufferAttribute(positions, ib);
+    const c = new THREE.Vector3().fromBufferAttribute(positions, ic);
     const normal = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize();
     const key = [normal.x, normal.y, normal.z].map(v => Math.round(v * 100)).join(',');
     if (!groups.has(key)) groups.set(key, { normal, points: [] });
@@ -124,7 +148,7 @@ function collectFaces(geometry) {
 
 function labelForFace(index, n) {
   if (n === 100) return String(index * 10).padStart(2, '0');
-  if (n === 10) return String(index);
+  if (n === 10) return String(index + 1);
   return String(index + 1);
 }
 
@@ -155,7 +179,7 @@ function createDie(n) {
     const center = new THREE.Vector3();
     face.points.forEach(point => center.add(point));
     center.divideScalar(face.points.length);
-    const labelSize = n === 4 ? 0.27 : (n === 6 ? 0.38 : 0.34);
+    const labelSize = n === 4 ? 0.27 : (n === 6 ? 0.42 : (n === 10 || n === 100 ? 0.25 : 0.34));
     const label = makeNumberMesh(labelForFace(index, n), face.normal, labelSize);
     label.position.copy(center).addScaledVector(face.normal, 0.012);
     dieGroup.add(label);
@@ -240,7 +264,7 @@ function roll() {
 
   let faceIndex;
   if (sides === 100) faceIndex = Math.floor((raw - 1) / 10);
-  else if (sides === 10) faceIndex = raw % 10;
+  else if (sides === 10) faceIndex = raw - 1;
   else faceIndex = raw - 1;
   const selectedFace = faceData[faceIndex % faceData.length];
 
